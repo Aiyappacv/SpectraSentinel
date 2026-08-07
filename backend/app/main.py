@@ -1,0 +1,113 @@
+from contextlib import asynccontextmanager
+from datetime import datetime
+
+from fastapi import FastAPI, HTTPException, Request, status
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy import inspect as sa_inspect, text
+
+from .config import settings
+from .database import Base, engine
+from .notifier import email_enabled, sms_enabled
+from .routers import audit, auth, dashboard, profile, users
+from .seed import seed
+
+
+def _ensure_phone_column() -> None:
+    """Add the users.phone column to databases created before this feature."""
+    if "users" not in sa_inspect(engine).get_table_names():
+        return
+    columns = {c["name"] for c in sa_inspect(engine).get_columns("users")}
+    if "phone" not in columns:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE users ADD COLUMN phone VARCHAR(20)"))
+            print("  Added 'phone' column to users table (schema migration).")
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    _ensure_phone_column()
+    seed()
+    delivery = []
+    if email_enabled():
+        delivery.append("email (SMTP)")
+    if sms_enabled():
+        delivery.append("SMS (Twilio)")
+    if not delivery:
+        delivery.append("console (SMTP/Twilio not configured)")
+    print("=" * 63)
+    print("  IAM DEMO backend is running -> http://localhost:8000")
+    print("  Demo accounts:")
+    print("    ADMIN    admin@iamdemo.com    / Admin@123")
+    print("    MANAGER  manager@iamdemo.com  / Manager@123")
+    print("    EMPLOYEE employee@iamdemo.com / Employee@123")
+    print(f"  OTP delivery: {' + '.join(delivery)}")
+    print("=" * 63)
+    yield
+
+
+app = FastAPI(title="IAM Demo API", version="1.0.0", lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[origin.strip() for origin in settings.cors_origins.split(",")],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+def _error_body(status_code: int, message: str, errors: dict | None = None) -> dict:
+    body = {
+        "success": False,
+        "status": status_code,
+        "message": message,
+        "timestamp": datetime.now().isoformat(timespec="seconds"),
+    }
+    if errors:
+        body["errors"] = errors
+    return body
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(_request: Request, exc: RequestValidationError):
+    errors = {}
+    for err in exc.errors():
+        location = err.get("loc") or []
+        field = str(location[-1]) if location else "body"
+        errors[field] = err.get("msg", "Invalid value")
+    return JSONResponse(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        content=_error_body(400, "Validation failed", errors),
+    )
+
+
+@app.exception_handler(status.HTTP_401_UNAUTHORIZED)
+@app.exception_handler(HTTPException)
+async def http_exception_handler(_request: Request, exc):
+    if isinstance(exc, HTTPException):
+        code = exc.status_code
+        detail = exc.detail if isinstance(exc.detail, str) else "Request failed"
+    else:
+        code = 401
+        detail = "Unauthorized"
+    return JSONResponse(status_code=code, content=_error_body(code, detail))
+
+
+app.include_router(auth.router)
+app.include_router(users.router)
+app.include_router(profile.router)
+app.include_router(audit.router)
+app.include_router(dashboard.router)
+
+
+@app.get("/api/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.get("/")
+def root():
+    return {"app": "IAM Demo API", "docs": "/docs", "health": "/api/health"}

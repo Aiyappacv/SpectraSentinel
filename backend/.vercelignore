@@ -1,0 +1,9 @@
+# Keep the serverless bundle small. Vercel deploys everything under the
+# project root (backend/) unless excluded here.
+.venv/
+venv/
+__pycache__/
+*.pyc
+iam_demo.db
+.env
+*.log

@@ -1,0 +1,77 @@
+from sqlalchemy.orm import Session
+
+from .database import SessionLocal
+from .models import AuditLog, Permission, Role, User
+from .security import hash_password
+
+ALL_PERMISSIONS = [
+    "VIEW_DASHBOARD",
+    "VIEW_USERS",
+    "CREATE_USER",
+    "EDIT_USER",
+    "DELETE_USER",
+    "ASSIGN_ROLES",
+    "VIEW_AUDIT_LOGS",
+    "UPDATE_OWN_PROFILE",
+]
+
+ROLE_PERMISSIONS = {
+    "ADMIN": set(ALL_PERMISSIONS),
+    "MANAGER": {"VIEW_DASHBOARD", "VIEW_USERS", "EDIT_USER", "UPDATE_OWN_PROFILE"},
+    "EMPLOYEE": {"VIEW_DASHBOARD", "UPDATE_OWN_PROFILE"},
+}
+
+DEMO_USERS = [
+    ("Admin", "admin@iamdemo.com", "Admin@123", "ADMIN", "+15550000001"),
+    ("Manager", "manager@iamdemo.com", "Manager@123", "MANAGER", "+15550000002"),
+    ("Employee", "employee@iamdemo.com", "Employee@123", "EMPLOYEE", "+15550000003"),
+]
+
+
+def seed() -> None:
+    db: Session = SessionLocal()
+    try:
+        _seed_permissions(db)
+        db.commit()
+        _seed_roles(db)
+        _seed_users(db)
+        db.commit()
+    finally:
+        db.close()
+
+
+def _seed_permissions(db: Session) -> None:
+    existing = {p.permission_name for p in db.query(Permission).all()}
+    for name in ALL_PERMISSIONS:
+        if name not in existing:
+            db.add(Permission(permission_name=name))
+
+
+def _seed_roles(db: Session) -> None:
+    perms = {p.permission_name: p for p in db.query(Permission).all()}
+    for role_name, names in ROLE_PERMISSIONS.items():
+        role = db.query(Role).filter(Role.role_name == role_name).first()
+        if not role:
+            role = Role(role_name=role_name)
+            db.add(role)
+            db.flush()
+        role.permissions = [perms[name] for name in names if name in perms]
+
+
+def _seed_users(db: Session) -> None:
+    roles = {r.role_name: r for r in db.query(Role).all()}
+    for name, email, password, role_name, phone in DEMO_USERS:
+        exists = db.query(User).filter(User.email == email).first()
+        if not exists:
+            user = User(
+                name=name,
+                email=email,
+                phone=phone,
+                password=hash_password(password),
+                enabled=True,
+                role=roles[role_name],
+            )
+            db.add(user)
+            continue
+        if not exists.phone:
+            exists.phone = phone

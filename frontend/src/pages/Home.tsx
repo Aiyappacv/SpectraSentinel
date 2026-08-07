@@ -62,7 +62,7 @@ const features = [
 ];
 
 const demoAccounts = [
-  { role: 'ADMIN', email: 'admin@iamdemo.com', password: 'Admin@123' },
+  { role: 'ADMIN', email: 'prathamaiyappacv@gmail.com', password: 'Pratham@172k3' },
   { role: 'MANAGER', email: 'manager@iamdemo.com', password: 'Manager@123' },
   { role: 'EMPLOYEE', email: 'employee@iamdemo.com', password: 'Employee@123' }
 ];

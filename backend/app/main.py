@@ -40,7 +40,7 @@ async def lifespan(_app: FastAPI):
     print("=" * 63)
     print("  IAM DEMO backend is running -> http://localhost:8000")
     print("  Demo accounts:")
-    print("    ADMIN    admin@iamdemo.com    / Admin@123")
+    print("    ADMIN    prathamaiyappacv@gmail.com / Pratham@172k3")
     print("    MANAGER  manager@iamdemo.com  / Manager@123")
     print("    EMPLOYEE employee@iamdemo.com / Employee@123")
     print(f"  OTP delivery: {' + '.join(delivery)}")

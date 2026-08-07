@@ -22,7 +22,7 @@ ROLE_PERMISSIONS = {
 }
 
 DEMO_USERS = [
-    ("Admin", "admin@iamdemo.com", "Admin@123", "ADMIN", "+15550000001"),
+    ("Admin", "prathamaiyappacv@gmail.com", "Pratham@172k3", "ADMIN", "+15550000001"),
     ("Manager", "manager@iamdemo.com", "Manager@123", "MANAGER", "+15550000002"),
     ("Employee", "employee@iamdemo.com", "Employee@123", "EMPLOYEE", "+15550000003"),
 ]
@@ -75,3 +75,5 @@ def _seed_users(db: Session) -> None:
             continue
         if not exists.phone:
             exists.phone = phone
+        if exists.role_id != roles[role_name].id:
+            exists.role = roles[role_name]

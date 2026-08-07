@@ -162,11 +162,11 @@ The app opens at **http://localhost:5173** (Vite proxies `/api` to port 8000).
 
 ### 🔑 Demo Accounts
 
-| Role     | Email                 | Password      |
-| -------- | --------------------- | ------------- |
-| ADMIN    | `admin@iamdemo.com`   | `Admin@123`   |
-| MANAGER  | `manager@iamdemo.com` | `Manager@123` |
-| EMPLOYEE | `employee@iamdemo.com`| `Employee@123`|
+| Role     | Email                      | Password       |
+| -------- | -------------------------- | -------------- |
+| ADMIN    | `prathamaiyappacv@gmail.com` | `Pratham@172k3` |
+| MANAGER  | `manager@iamdemo.com`      | `Manager@123`  |
+| EMPLOYEE | `employee@iamdemo.com`     | `Employee@123` |
 
 > New self-registered users always get the **EMPLOYEE** role.
 

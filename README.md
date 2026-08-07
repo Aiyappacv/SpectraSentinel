@@ -277,25 +277,31 @@ cd frontend && npm run build            # type-checks (tsc) + production build
 
 ## ⚡ Deploying to Vercel
 
-Vercel serves the FastAPI app directly as a serverless function (uvicorn is not used there).
+The repo uses **Vercel Services** to deploy the frontend and the FastAPI backend
+as **one project** (single domain, shared env vars). The root `vercel.json`
+declares both services and the rewrites that expose them:
 
-### Backend
-1. Push the repo to GitHub and import it in Vercel, or run `vercel` from `iam-demo/`.
-2. **Root Directory:** set to `backend`.
+- `frontend/` (framework `vite`) is the primary service, mounted at `/`.
+- `backend/` (entrypoint `app.main:app`) is exposed by rewriting `/api/*` → backend.
+- Because the service receives the **original request path**, the existing
+  `/api/...` FastAPI routes and the frontend's `baseURL: '/api'` axios client
+  work unchanged. In production the Vite dev proxy is not used.
+
+### Deploy
+1. Push the repo to GitHub and import it in Vercel (import the repo root).
+2. Set the project's **Framework Preset** to **Services** (Project → Settings →
+   Build & Deployment). No root directory override needed.
 3. **Environment Variables** (Project → Settings → Environment Variables):
    - `IAM_DATABASE_URL` → a hosted MySQL URL (e.g. `mysql+pymysql://user:pass@host/db`). SQLite on Vercel runs in `/tmp` and is **reset on every cold start**, so use a real database for persistent data.
    - `IAM_CORS_ORIGINS` → your deployed frontend URL (e.g. `https://your-app.vercel.app`). Multiple origins: comma-separated.
    - `IAM_JWT_SECRET` → a long random string (≥32 chars).
    - `IAM_SMTP_*` / `IAM_TWILIO_*` → the values from `backend/.env` if you want real OTP delivery.
-4. Deploy. The API is live at `https://<project>.vercel.app` (`/api/health`, `/docs`).
-
-### Frontend
-Create a **second** Vercel project with Root Directory `frontend`. In production the
-Vite dev proxy is not used, so point the axios client at the deployed backend URL
-(e.g. set `VITE_API_BASE_URL=https://<backend>.vercel.app`).
+4. Deploy. The app is live at `https://<project>.vercel.app` and the API at
+   `/api/health` (FastAPI docs at `/docs`, OpenAPI at `/openapi.json`).
+   Try it locally first with `vercel dev -L` from the repo root.
 
 > `backend/venv`, `.venv`, `iam_demo.db` and `.env` are excluded from the deploy
-> bundle via `backend/.vercelignore`.
+> bundle via `backend/.vercelignore` and the root `.gitignore`.
 
 ---
 

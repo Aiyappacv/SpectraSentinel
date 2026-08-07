@@ -167,7 +167,7 @@ export default function Home() {
                   {[
                     '1. Enter your username & password',
                     '2. Backend validates credentials',
-                    '3. A 6-digit OTP is generated (printed in the backend console)',
+                    '3. A 6-digit OTP is generated (will be sent to your email id)',
                     '4. You enter the OTP on the verification screen',
                     '5. JWT access + refresh tokens are issued',
                     '6. You land on your role-based dashboard'

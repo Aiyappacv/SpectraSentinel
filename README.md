@@ -292,13 +292,19 @@ declares both services and the rewrites that expose them:
 2. Set the project's **Framework Preset** to **Services** (Project → Settings →
    Build & Deployment). No root directory override needed.
 3. **Environment Variables** (Project → Settings → Environment Variables):
-   - `IAM_DATABASE_URL` → a hosted MySQL URL (e.g. `mysql+pymysql://user:pass@host/db`). SQLite on Vercel runs in `/tmp` and is **reset on every cold start**, so use a real database for persistent data.
+   - `IAM_DATABASE_URL` → **required**. Set a hosted MySQL URL (e.g. `mysql+pymysql://user:pass@host/db`). Without it, Vercel uses SQLite in `/tmp`, which is **ephemeral and per-serverless-instance**: audit logs (`LOGIN_SUCCESS`, `LOGIN_FAILED`, `OTP_SENT`, `OTP_VERIFICATION_FAILED`, …) and all user data are reset on every cold start and are not visible across instances. A persistent MySQL database is the only way to keep audit logs working like localhost.
    - `IAM_CORS_ORIGINS` → your deployed frontend URL (e.g. `https://your-app.vercel.app`). Multiple origins: comma-separated.
    - `IAM_JWT_SECRET` → a long random string (≥32 chars).
    - `IAM_SMTP_*` / `IAM_TWILIO_*` → the values from `backend/.env` if you want real OTP delivery.
 4. Deploy. The app is live at `https://<project>.vercel.app` and the API at
    `/api/health` (FastAPI docs at `/docs`, OpenAPI at `/openapi.json`).
    Try it locally first with `vercel dev -L` from the repo root.
+
+> Audit events are written before the auth response is returned (login success,
+> login fail, OTP sent, OTP incorrect, OTP verified, registration, logout,
+> password changes). The audit write is non-fatal: a database hiccup can never
+> break a login request. Behind Vercel's proxy the real client IP is read from
+> `X-Forwarded-For`.
 
 > `backend/venv`, `.venv`, `iam_demo.db` and `.env` are excluded from the deploy
 > bundle via `backend/.vercelignore` and the root `.gitignore`.
@@ -312,3 +318,4 @@ declares both services and the rewrites that expose them:
 | `WinError 10013` on uvicorn      | Port 8000 is already in use. `Get-NetTCPConnection -LocalPort 8000 -State Listen`, then `Stop-Process -Id <PID> -Force`. |
 | No OTP in email/SMS              | `.env` not configured, or Twilio trial account only texts verified numbers. Codes fall back to the backend console. |
 | "no such column: users.phone"    | Old database pre-dating the phone feature — restart the backend; it auto-adds the column. If it persists, delete `backend/iam_demo.db` and restart (resets demo data). |
+| Audit logs empty / missing on Vercel | App is using SQLite in `/tmp` (ephemeral, per-instance). Set `IAM_DATABASE_URL` to a hosted MySQL and redeploy. The backend logs a startup warning when this is the case. |

@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
 from datetime import datetime
+import os
 
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
@@ -45,6 +46,12 @@ async def lifespan(_app: FastAPI):
     print("    EMPLOYEE employee@iamdemo.com / Employee@123")
     print(f"  OTP delivery: {' + '.join(delivery)}")
     print("=" * 63)
+    if os.environ.get("VERCEL") and settings.database_url.startswith("sqlite"):
+        print("  WARNING: running on Vercel with SQLite in /tmp. The database is")
+        print("           ephemeral and per-instance, so audit logs and user data")
+        print("           are NOT persistent. Set IAM_DATABASE_URL to a hosted")
+        print("           MySQL database to keep audit logs across requests.")
+        print("=" * 63)
     yield
 
 

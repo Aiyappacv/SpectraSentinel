@@ -10,7 +10,7 @@ frontend/node_modules/
 frontend/dist/
 
 # Database (SQLite data file — do not commit)
-backend/iam_demo.db
+backend/spectra_sentinel.db
 
 # IDE / OS
 .idea/

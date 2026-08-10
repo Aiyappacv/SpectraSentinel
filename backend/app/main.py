@@ -39,7 +39,7 @@ async def lifespan(_app: FastAPI):
     if not delivery:
         delivery.append("console (SMTP/Twilio not configured)")
     print("=" * 63)
-    print("  IAM DEMO backend is running -> http://localhost:8000")
+    print("  Spectra Sentinel backend is running -> http://localhost:8000")
     print("  Demo accounts:")
     print("    ADMIN    prathamaiyappacv@gmail.com / Pratham@172k3")
     print("    MANAGER  manager@iamdemo.com  / Manager@123")
@@ -55,7 +55,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="IAM Demo API", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="Spectra Sentinel API", version="1.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -119,4 +119,4 @@ def health():
 
 @app.get("/")
 def root():
-    return {"app": "IAM Demo API", "docs": "/docs", "health": "/api/health"}
+    return {"app": "Spectra Sentinel API", "docs": "/docs", "health": "/api/health"}

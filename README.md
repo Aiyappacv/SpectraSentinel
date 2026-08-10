@@ -1,6 +1,6 @@
-# 🔐 IAM Demo — Identity & Access Management Application
+# 🔐 Spectra Sentinel — Centralized Application Intelligence & Monitoring
 
-A complete **IAM Login Demo** with MFA, JWT, RBAC, and audit logging.
+Spectra Sentinel is a centralized monitoring and audit platform that provides real-time visibility into events, user activities, authentication, failures, and system operations across all Spectra applications.
 
 | Layer    | Technology                                                                      |
 | -------- | ------------------------------------------------------------------------------- |
@@ -20,7 +20,7 @@ iam-demo/
 │   ├── requirements-dev.txt              # + uvicorn for local development
 │   ├── vercel.json                       # Vercel serverless function config
 │   ├── run.bat                           # One-click: venv + deps + uvicorn
-│   ├── iam_demo.db                       # SQLite database (auto-created + seeded)
+│   ├── spectra_sentinel.db                 # SQLite database (auto-created + seeded)
 │   └── app/
 │       ├── main.py                       # FastAPI app, CORS, lifespan (migrate + seed)
 │       ├── config.py                     # All settings (IAM_* env prefix)
@@ -130,7 +130,7 @@ IAM_SMTP_PORT=587
 IAM_SMTP_USER=you@gmail.com
 IAM_SMTP_PASSWORD=your-app-password
 IAM_SMTP_FROM=you@gmail.com
-IAM_SMTP_FROM_NAME=IAM Demo
+IAM_SMTP_FROM_NAME=Spectra Sentinel
 IAM_SMTP_TLS=true
 
 # SMS (Twilio)
@@ -139,7 +139,7 @@ IAM_TWILIO_AUTH_TOKEN=xxxx
 IAM_TWILIO_FROM_NUMBER=+1555...
 
 # Optional: MySQL instead of SQLite
-IAM_DATABASE_URL=mysql+pymysql://root:root@localhost:3306/iam_demo
+IAM_DATABASE_URL=mysql+pymysql://root:root@localhost:3306/spectra_sentinel
 ```
 
 - With `IAM_SMTP_HOST` set, login/reset OTPs are **emailed**.
@@ -256,7 +256,7 @@ cd frontend && npm run build            # type-checks (tsc) + production build
 
 | Key                          | Default                         | Meaning                         |
 | ---------------------------- | ------------------------------- | ------------------------------- |
-| `IAM_DATABASE_URL`           | `sqlite:///./iam_demo.db`       | SQLAlchemy database URL (MySQL ok) |
+| `IAM_DATABASE_URL`           | `sqlite:///./spectra_sentinel.db`       | SQLAlchemy database URL (MySQL ok) |
 | `IAM_JWT_SECRET`             | 50-char string                  | JWT signing key (≥32 chars)     |
 | `IAM_JWT_ALGORITHM`          | `HS256`                         | JWT signing algorithm           |
 | `IAM_ACCESS_TOKEN_EXPIRATION`| `900`                           | Access token lifetime (sec, 15 min) |
@@ -306,7 +306,7 @@ declares both services and the rewrites that expose them:
 > break a login request. Behind Vercel's proxy the real client IP is read from
 > `X-Forwarded-For`.
 
-> `backend/venv`, `.venv`, `iam_demo.db` and `.env` are excluded from the deploy
+> `backend/venv`, `.venv`, `spectra_sentinel.db` and `.env` are excluded from the deploy
 > bundle via `backend/.vercelignore` and the root `.gitignore`.
 
 ---
@@ -317,5 +317,5 @@ declares both services and the rewrites that expose them:
 | -------------------------------- | ----------------------------------------------------------------------------- |
 | `WinError 10013` on uvicorn      | Port 8000 is already in use. `Get-NetTCPConnection -LocalPort 8000 -State Listen`, then `Stop-Process -Id <PID> -Force`. |
 | No OTP in email/SMS              | `.env` not configured, or Twilio trial account only texts verified numbers. Codes fall back to the backend console. |
-| "no such column: users.phone"    | Old database pre-dating the phone feature — restart the backend; it auto-adds the column. If it persists, delete `backend/iam_demo.db` and restart (resets demo data). |
+| "no such column: users.phone"    | Old database pre-dating the phone feature — restart the backend; it auto-adds the column. If it persists, delete `backend/spectra_sentinel.db` and restart (resets demo data). |
 | Audit logs empty / missing on Vercel | App is using SQLite in `/tmp` (ephemeral, per-instance). Set `IAM_DATABASE_URL` to a hosted MySQL and redeploy. The backend logs a startup warning when this is the case. |

@@ -4,6 +4,6 @@
 venv/
 __pycache__/
 *.pyc
-iam_demo.db
+spectra_sentinel.db
 .env
 *.log

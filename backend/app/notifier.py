@@ -62,9 +62,9 @@ def _send_sms(to: str, body: str) -> bool:
 def _log_console_fallback(purpose: str, email: str, otp: str, phone: str | None = None) -> None:
     print("=" * 63)
     if phone:
-        print(f"  [IAM DEMO] {purpose} OTP for {email} ({phone})  ->  {otp}")
+        print(f"  [SPECTRA SENTINEL] {purpose} OTP for {email} ({phone})  ->  {otp}")
     else:
-        print(f"  [IAM DEMO] {purpose} OTP for {email}  ->  {otp}")
+        print(f"  [SPECTRA SENTINEL] {purpose} OTP for {email}  ->  {otp}")
     print("  No real delivery channel configured - code printed to console only.")
     print("=" * 63)
 
@@ -77,14 +77,14 @@ def deliver_otp(
 ) -> dict:
     """Send an OTP by email and/or SMS. Returns a delivery summary dict."""
     summary: dict = {"email": False, "sms": False, "console": False}
-    subject = f"Your IAM Demo {purpose} verification code"
+    subject = f"Your Spectra Sentinel {purpose} verification code"
     body = (
         f"Hello,\n\nYour {purpose} verification code is {otp}.\n"
         f"It expires in {settings.otp_expiry_minutes} minutes.\n\n"
         "If you did not request this code, please ignore this message."
     )
     sms_body = (
-        f"Your IAM Demo {purpose} code is {otp}. "
+        f"Your Spectra Sentinel {purpose} code is {otp}. "
         f"Valid for {settings.otp_expiry_minutes} minutes."
     )
 

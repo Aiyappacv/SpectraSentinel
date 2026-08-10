@@ -73,7 +73,7 @@ export default function Login() {
           <Box sx={{ textAlign: 'center' }}>
             <Typography variant="h5">Welcome back</Typography>
             <Typography variant="body2" color="text.secondary">
-              Sign in to your IAM Demo account
+              Sign in to your Spectra Sentinel account
             </Typography>
           </Box>
         </Stack>

@@ -80,7 +80,7 @@ export default function Home() {
               <ShieldIcon />
             </Box>
             <Typography variant="h6" sx={{ fontWeight: 700 }}>
-              IAM Demo
+              Spectra Sentinel
             </Typography>
           </Box>
           <Box sx={{ flexGrow: 1 }} />
@@ -116,7 +116,7 @@ export default function Home() {
           <Grid container spacing={4} alignItems="center">
             <Grid item xs={12} md={7}>
               <Typography variant="h3" sx={{ fontWeight: 800, mb: 2 }}>
-                Enterprise Identity &amp; Access Management
+                Enterprise Identity & Access Management
               </Typography>
               <Typography variant="h6" sx={{ fontWeight: 400, opacity: 0.95, mb: 3 }}>
                 A complete demonstration of modern IAM concepts: MFA login, JWT security, role based
@@ -212,7 +212,7 @@ export default function Home() {
       <Box sx={{ borderTop: 1, borderColor: 'divider', py: 3 }}>
         <Container maxWidth="lg">
           <Typography variant="body2" color="text.secondary" align="center">
-            IAM Demo — a reference implementation of Identity &amp; Access Management
+            Spectra Sentinel — a centralized monitoring and audit platform providing real-time visibility into events, user activities, authentication, failures, and system operations across all Spectra applications
           </Typography>
         </Container>
       </Box>

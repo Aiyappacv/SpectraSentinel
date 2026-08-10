@@ -105,7 +105,7 @@ export default function Layout() {
   const pageTitle =
     [...allItems]
       .sort((a, b) => b.path.length - a.path.length)
-      .find((item) => location.pathname.startsWith(item.path))?.label ?? 'IAM Demo';
+      .find((item) => location.pathname.startsWith(item.path))?.label ?? 'Spectra Sentinel';
 
   const handleLogout = async () => {
     try {
@@ -137,7 +137,7 @@ export default function Layout() {
         </Box>
         <Box>
           <Typography variant="h6" sx={{ fontWeight: 700, lineHeight: 1 }}>
-            IAM Demo
+Spectra Sentinel
           </Typography>
           <Typography variant="caption" color="text.secondary">
             Identity & Access

@@ -28,7 +28,7 @@ export default function EventsSection({
 }: EventsSectionProps) {
   const [data, setData] = useState<Page<ProjectEvent> | null>(null);
   const [page, setPage] = useState(0);
-  const [size, setSize] = useState(10);
+  const [size, setSize] = useState(50);
   const [userFilter, setUserFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');

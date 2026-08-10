@@ -121,7 +121,7 @@ export default function ProjectEventsTable({
           rowsPerPage={size}
           onPageChange={(_event, newPage) => onPageChange(newPage)}
           onRowsPerPageChange={(event) => onRowsPerPageChange(parseInt(event.target.value, 10))}
-          rowsPerPageOptions={[10, 25, 50]}
+          rowsPerPageOptions={[10, 25, 50, 100, 200, 500, 1000]}
         />
       )}
     </TableContainer>

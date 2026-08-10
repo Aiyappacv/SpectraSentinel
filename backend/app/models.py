@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, String, Table
+from sqlalchemy import JSON, Boolean, Column, DateTime, ForeignKey, String, Table
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .database import Base
@@ -73,6 +73,44 @@ class Otp(Base):
     otp: Mapped[str] = mapped_column(String(10), nullable=False)
     expiry: Mapped[datetime] = mapped_column(DateTime, nullable=False)
     remember_me: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+
+
+class Project(Base):
+    """A monitored application that ingests events into the IAM."""
+
+    __tablename__ = "projects"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    project_id: Mapped[str] = mapped_column(String(100), unique=True, nullable=False, index=True)
+    project_name: Mapped[str] = mapped_column(String(150), nullable=False)
+    description: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="active")
+    ingestion_key_hash: Mapped[str | None] = mapped_column(String(256), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)
+    last_activity: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
+class ProjectEvent(Base):
+    """A single event/activity record ingested from an external project."""
+
+    __tablename__ = "project_events"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    event_id: Mapped[str | None] = mapped_column(String(150), nullable=True)
+    project_id: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
+    user_id: Mapped[str | None] = mapped_column(String(150), nullable=True, index=True)
+    user_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    user_email: Mapped[str | None] = mapped_column(String(200), nullable=True, index=True)
+    event_type: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
+    ip_address: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    timestamp: Mapped[datetime] = mapped_column(DateTime, nullable=False, index=True)
+    request_id: Mapped[str | None] = mapped_column(String(150), nullable=True)
+    trace_id: Mapped[str | None] = mapped_column(String(150), nullable=True)
+    # "metadata" is reserved by the SQLAlchemy Declarative API, so the Python
+    # attribute is `data` while the actual DB column is still named `metadata`.
+    data: Mapped[dict | None] = mapped_column("metadata", JSON, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)
 
 
 class AuditLog(Base):

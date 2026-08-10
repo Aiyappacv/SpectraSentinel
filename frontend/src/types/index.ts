@@ -64,3 +64,72 @@ export interface Page<T> {
   number: number;
   size: number;
 }
+
+// ------------------------------------------------------------------
+// Project monitoring / event ingestion
+// ------------------------------------------------------------------
+export interface ProjectStats {
+  totalUsers: number;
+  activeUsers: number;
+  totalEvents: number;
+  successfulEvents: number;
+  failedEvents: number;
+  successRate: number;
+}
+
+export interface Project {
+  projectId: string;
+  projectName: string;
+  description?: string;
+  status: string;
+  createdAt: string;
+  lastActivity?: string;
+  stats: ProjectStats;
+}
+
+export interface ProjectEvent {
+  id: number;
+  eventId?: string;
+  projectId: string;
+  userId?: string;
+  userName?: string;
+  userEmail?: string;
+  eventType: string;
+  status: string;
+  ipAddress?: string;
+  timestamp: string;
+  requestId?: string;
+  traceId?: string;
+  metadata?: Record<string, unknown>;
+  createdAt: string;
+}
+
+export interface ProjectUser {
+  userId?: string;
+  userName?: string;
+  userEmail?: string;
+  lastActivity?: string;
+  totalEvents: number;
+  successfulEvents: number;
+  failedEvents: number;
+}
+
+export interface EventCount {
+  date: string;
+  count: number;
+}
+
+export interface ProjectAnalytics {
+  totalUsers: number;
+  activeUsers: number;
+  totalEvents: number;
+  successfulEvents: number;
+  failedEvents: number;
+  successRate: number;
+  failureRate: number;
+  eventsOverTime: EventCount[];
+  recentActivity: ProjectEvent[];
+  recentFailures: ProjectEvent[];
+  recentSuccesses: ProjectEvent[];
+  lastActivity?: string;
+}

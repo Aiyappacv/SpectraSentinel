@@ -1,8 +1,9 @@
 from sqlalchemy.orm import Session
 
+from .config import settings
 from .database import SessionLocal
-from .models import AuditLog, Permission, Role, User
-from .security import hash_password
+from .models import AuditLog, Permission, Project, Role, User
+from .security import hash_password, hash_secret
 
 ALL_PERMISSIONS = [
     "VIEW_DASHBOARD",
@@ -13,6 +14,7 @@ ALL_PERMISSIONS = [
     "ASSIGN_ROLES",
     "VIEW_AUDIT_LOGS",
     "UPDATE_OWN_PROFILE",
+    "VIEW_PROJECTS",
 ]
 
 ROLE_PERMISSIONS = {
@@ -27,6 +29,15 @@ DEMO_USERS = [
     ("Employee", "employee@iamdemo.com", "Employee@123", "EMPLOYEE", "+15550000003"),
 ]
 
+PROJECTS = [
+    {
+        "project_id": "proj_translatrix_001",
+        "project_name": "Translatrix",
+        "description": "AI-powered translation platform",
+        "status": "active",
+    },
+]
+
 
 def seed() -> None:
     db: Session = SessionLocal()
@@ -35,6 +46,7 @@ def seed() -> None:
         db.commit()
         _seed_roles(db)
         _seed_users(db)
+        _seed_projects(db)
         db.commit()
     finally:
         db.close()
@@ -77,3 +89,25 @@ def _seed_users(db: Session) -> None:
             exists.phone = phone
         if exists.role_id != roles[role_name].id:
             exists.role = roles[role_name]
+
+
+def _seed_projects(db: Session) -> None:
+    """Register monitored projects. The ingestion key is read from the
+    environment, hashed, and stored — the plaintext key is never persisted."""
+    key = settings.translatrix_ingestion_key.strip() if settings.translatrix_ingestion_key else ""
+    for spec in PROJECTS:
+        project = db.query(Project).filter(Project.project_id == spec["project_id"]).first()
+        if not project:
+            project = Project(
+                project_id=spec["project_id"],
+                project_name=spec["project_name"],
+                description=spec["description"],
+                status=spec["status"],
+            )
+            db.add(project)
+        else:
+            project.project_name = spec["project_name"]
+            project.description = spec["description"]
+            project.status = spec["status"]
+        if key:
+            project.ingestion_key_hash = hash_secret(key)

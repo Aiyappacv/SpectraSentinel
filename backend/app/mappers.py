@@ -1,7 +1,7 @@
 from datetime import timezone
 
-from .models import AuditLog, User
-from .schemas import AuditLogOut, UserOut
+from .models import AuditLog, Project, ProjectEvent, User
+from .schemas import AuditLogOut, EventOut, ProjectOut, ProjectStatsOut, UserOut
 
 
 def _utc_iso(value) -> str:
@@ -33,4 +33,35 @@ def audit_out(log: AuditLog) -> AuditLogOut:
         action=log.action,
         ip=log.ip,
         timestamp=_utc_iso(log.timestamp) if log.timestamp else "",
+    )
+
+
+def event_out(event: ProjectEvent) -> EventOut:
+    return EventOut(
+        id=event.id,
+        eventId=event.event_id,
+        projectId=event.project_id,
+        userId=event.user_id,
+        userName=event.user_name,
+        userEmail=event.user_email,
+        eventType=event.event_type,
+        status=event.status,
+        ipAddress=event.ip_address,
+        timestamp=_utc_iso(event.timestamp) if event.timestamp else "",
+        requestId=event.request_id,
+        traceId=event.trace_id,
+        metadata=event.data,
+        createdAt=_utc_iso(event.created_at) if event.created_at else "",
+    )
+
+
+def project_out(project: Project, stats: ProjectStatsOut | None = None) -> ProjectOut:
+    return ProjectOut(
+        projectId=project.project_id,
+        projectName=project.project_name,
+        description=project.description,
+        status=project.status,
+        createdAt=_utc_iso(project.created_at) if project.created_at else "",
+        lastActivity=_utc_iso(project.last_activity) if project.last_activity else None,
+        stats=stats or ProjectStatsOut(),
     )

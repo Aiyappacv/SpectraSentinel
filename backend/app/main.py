@@ -11,7 +11,7 @@ from sqlalchemy import inspect as sa_inspect, text
 from .config import settings
 from .database import Base, engine
 from .notifier import email_enabled, sms_enabled
-from .routers import audit, auth, dashboard, profile, users
+from .routers import audit, auth, dashboard, events, profile, projects, users
 from .seed import seed
 
 
@@ -108,6 +108,8 @@ app.include_router(users.router)
 app.include_router(profile.router)
 app.include_router(audit.router)
 app.include_router(dashboard.router)
+app.include_router(events.router)
+app.include_router(projects.router)
 
 
 @app.get("/api/health")

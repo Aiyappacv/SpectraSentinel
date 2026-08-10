@@ -65,6 +65,11 @@ def hash_refresh_token(token: str) -> str:
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
+def hash_secret(value: str) -> str:
+    """SHA-256 digest for server-side secrets (ingestion keys, tokens)."""
+    return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
 def decode_token(token: str) -> dict:
     return jwt.decode(token, settings.jwt_secret, algorithms=[settings.jwt_algorithm])
 

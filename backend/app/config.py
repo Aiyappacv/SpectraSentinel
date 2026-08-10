@@ -49,5 +49,12 @@ class Settings(BaseSettings):
     twilio_auth_token: str = ""
     twilio_from_number: str = ""
 
+    # ------------------------------------------------------------------
+    # Project event ingestion. Server-to-server key that external projects
+    # (e.g. Translatrix) use to POST events to POST /api/events. Only a
+    # SHA-256 hash is ever stored in the database.
+    # ------------------------------------------------------------------
+    translatrix_ingestion_key: str = ""
+
 
 settings = Settings()

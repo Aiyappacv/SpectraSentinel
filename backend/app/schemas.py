@@ -185,3 +185,89 @@ class DashboardStatsOut(BaseModel):
     employees: int
     recentLogins: list[AuditLogOut]
     recentAuditLogs: list[AuditLogOut]
+
+
+# ------------------------------------------------------------------
+# Project monitoring / event ingestion
+# ------------------------------------------------------------------
+class EventIngestRequest(BaseModel):
+    """Payload accepted by the public POST /api/events ingestion endpoint."""
+
+    project_id: str
+    event_type: str
+    status: str
+    event_id: Optional[str] = None
+    user_id: Optional[str] = None
+    user_name: Optional[str] = None
+    user_email: Optional[str] = None
+    timestamp: Optional[str] = None
+    request_id: Optional[str] = None
+    trace_id: Optional[str] = None
+    ip_address: Optional[str] = None
+    metadata: Optional[dict] = None
+
+
+class EventOut(BaseModel):
+    id: int
+    eventId: Optional[str] = None
+    projectId: str
+    userId: Optional[str] = None
+    userName: Optional[str] = None
+    userEmail: Optional[str] = None
+    eventType: str
+    status: str
+    ipAddress: Optional[str] = None
+    timestamp: str
+    requestId: Optional[str] = None
+    traceId: Optional[str] = None
+    metadata: Optional[dict] = None
+    createdAt: str
+
+
+class ProjectStatsOut(BaseModel):
+    totalUsers: int = 0
+    activeUsers: int = 0
+    totalEvents: int = 0
+    successfulEvents: int = 0
+    failedEvents: int = 0
+    successRate: float = 0.0
+
+
+class ProjectOut(BaseModel):
+    projectId: str
+    projectName: str
+    description: Optional[str] = None
+    status: str
+    createdAt: str
+    lastActivity: Optional[str] = None
+    stats: ProjectStatsOut = ProjectStatsOut()
+
+
+class ProjectUserOut(BaseModel):
+    userId: Optional[str] = None
+    userName: Optional[str] = None
+    userEmail: Optional[str] = None
+    lastActivity: Optional[str] = None
+    totalEvents: int = 0
+    successfulEvents: int = 0
+    failedEvents: int = 0
+
+
+class EventCountOut(BaseModel):
+    date: str
+    count: int
+
+
+class ProjectAnalyticsOut(BaseModel):
+    totalUsers: int = 0
+    activeUsers: int = 0
+    totalEvents: int = 0
+    successfulEvents: int = 0
+    failedEvents: int = 0
+    successRate: float = 0.0
+    failureRate: float = 0.0
+    eventsOverTime: list[EventCountOut] = []
+    recentActivity: list[EventOut] = []
+    recentFailures: list[EventOut] = []
+    recentSuccesses: list[EventOut] = []
+    lastActivity: Optional[str] = None

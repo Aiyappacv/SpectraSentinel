@@ -21,6 +21,7 @@ import {
 } from '@mui/material';
 import {
   Dashboard as DashboardIcon,
+  FolderOpen as FolderOpenIcon,
   Group as GroupIcon,
   History as HistoryIcon,
   Logout as LogoutIcon,
@@ -74,12 +75,23 @@ export default function Layout() {
     },
     {
       title: 'Projects',
-      items: [{ label: 'Translatrix', path: '/projects/translatrix', icon: <TranslateIcon /> }]
+      items: [
+        { label: 'Projects', path: '/projects', icon: <FolderOpenIcon />, permission: 'VIEW_PROJECTS' },
+        {
+          label: 'Translatrix',
+          path: '/projects/proj_translatrix_001',
+          icon: <TranslateIcon />,
+          permission: 'VIEW_PROJECTS'
+        }
+      ].filter((item) => !item.permission || hasPermission(item.permission))
     }
   ];
 
   const allItems = sections.flatMap((section) => section.items);
-  const pageTitle = allItems.find((item) => location.pathname.startsWith(item.path))?.label ?? 'IAM Demo';
+  const pageTitle =
+    [...allItems]
+      .sort((a, b) => b.path.length - a.path.length)
+      .find((item) => location.pathname.startsWith(item.path))?.label ?? 'IAM Demo';
 
   const handleLogout = async () => {
     try {

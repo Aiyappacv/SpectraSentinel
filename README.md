@@ -5,7 +5,7 @@ Spectra Sentinel is a centralized monitoring and audit platform that provides re
 | Layer    | Technology                                                                      |
 | -------- | ------------------------------------------------------------------------------- |
 | Frontend | React 18 · Vite · TypeScript · Material UI · Axios · React Router · Context API |
-| Backend  | FastAPI · Python 3.12+ · SQLAlchemy 2 · PyJWT · BCrypt · SQLite/MySQL          |
+| Backend  | FastAPI · Python 3.12+ · SQLAlchemy 2 · PyJWT · BCrypt · PostgreSQL          |
 | Delivery | SMTP (email OTP) · Twilio (SMS OTP) — with console fallback                     |
 
 ---
@@ -15,12 +15,11 @@ Spectra Sentinel is a centralized monitoring and audit platform that provides re
 ```
 iam-demo/
 ├── backend/                              # FastAPI REST API
-│   ├── .env.example                      # Copy to .env for SMTP/Twilio/MySQL config
+│   ├── .env.example                      # Copy to .env for SMTP/Twilio/PostgreSQL config
 │   ├── requirements.txt                  # Runtime deps (also used by Vercel)
 │   ├── requirements-dev.txt              # + uvicorn for local development
 │   ├── vercel.json                       # Vercel serverless function config
 │   ├── run.bat                           # One-click: venv + deps + uvicorn
-│   ├── spectra_sentinel.db                 # SQLite database (auto-created + seeded)
 │   └── app/
 │       ├── main.py                       # FastAPI app, CORS, lifespan (migrate + seed)
 │       ├── config.py                     # All settings (IAM_* env prefix)
@@ -38,7 +37,9 @@ iam-demo/
 │           ├── users.py                  # user CRUD + roles endpoint
 │           ├── profile.py                # own profile + password change
 │           ├── audit.py                  # audit logs
-│           └── dashboard.py              # dashboard statistics
+│           ├── dashboard.py              # dashboard statistics
+│           ├── projects.py               # project CRUD + analytics
+│           └── events.py                 # event ingestion (POST /api/events)
 └── frontend/                             # React + Vite SPA
     ├── package.json
     ├── vite.config.ts                    # Dev proxy: /api -> localhost:8000
@@ -115,8 +116,8 @@ pip install -r requirements-dev.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
-The API starts on **http://localhost:8000**. The SQLite database is auto-created and seeded
-with roles, permissions, and demo users on startup. If the server reports port 8000 in use,
+The API starts on **http://localhost:8000**. The database (PostgreSQL or SQLite) is auto-created and seeded
+with roles, permissions, demo users, and projects on startup. If the server reports port 8000 in use,
 stop the previous instance first (see Troubleshooting).
 
 ### Step 2 — Configure OTP delivery (optional)
@@ -228,9 +229,9 @@ Dashboard (role-based navigation & permissions)
 
 ## 🗄️ Database Tables
 
-`users`, `roles`, `permissions`, `role_permissions`, `otp`, `audit_logs` — created
-automatically at startup. On an existing database the app adds new columns (e.g. `phone`)
-without requiring manual migrations.
+`users`, `roles`, `permissions`, `role_permissions`, `otp`, `audit_logs`, `refresh_tokens`,
+`projects`, `project_events` — created automatically at startup. On an existing database the app
+adds new columns (e.g. `phone`) without requiring manual migrations.
 
 ---
 

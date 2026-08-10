@@ -165,7 +165,7 @@ def list_project_events(
     date_from: Optional[str] = Query(None, alias="from"),
     date_to: Optional[str] = Query(None, alias="to"),
     page: int = Query(0, ge=0),
-    size: int = Query(10, ge=1, le=200),
+    size: int = Query(50, ge=1, le=1000),
     sort_by: str = Query("timestamp"),
     sort_dir: str = Query("desc"),
     db: Session = Depends(get_db),
@@ -229,17 +229,17 @@ def get_project_analytics(
     stats = _stats(db, pid)
     base = db.query(ProjectEvent).filter(ProjectEvent.project_id == pid)
 
-    recent_activity = base.order_by(ProjectEvent.timestamp.desc()).limit(10).all()
+    recent_activity = base.order_by(ProjectEvent.timestamp.desc()).limit(100).all()
     recent_failures = (
         base.filter(ProjectEvent.status == "FAILURE")
         .order_by(ProjectEvent.timestamp.desc())
-        .limit(10)
+        .limit(100)
         .all()
     )
     recent_successes = (
         base.filter(ProjectEvent.status == "SUCCESS")
         .order_by(ProjectEvent.timestamp.desc())
-        .limit(10)
+        .limit(100)
         .all()
     )
     total = stats.totalEvents

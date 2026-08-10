@@ -25,10 +25,10 @@ def get_stats(
         db.query(AuditLog)
         .filter(AuditLog.action == "LOGIN_SUCCESS")
         .order_by(AuditLog.timestamp.desc())
-        .limit(10)
+        .limit(100)
         .all()
     )
-    recent_audit = db.query(AuditLog).order_by(AuditLog.timestamp.desc()).limit(10).all()
+    recent_audit = db.query(AuditLog).order_by(AuditLog.timestamp.desc()).limit(100).all()
 
     return DashboardStatsOut(
         totalUsers=total,

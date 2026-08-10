@@ -285,25 +285,25 @@ export default function ProjectDetails() {
               <Typography variant="h6" sx={{ mb: 2 }}>
                 Recent Successful Operations
               </Typography>
-              <ProjectEventsTable
-                events={analytics.recentSuccesses}
-                totalElements={analytics.recentSuccesses.length}
-                page={0}
-                size={10}
-                onPageChange={() => undefined}
-                onRowsPerPageChange={() => undefined}
-                emptyLabel="No successful operations"
-              />
+<ProjectEventsTable
+              events={analytics.recentActivity}
+              totalElements={analytics.recentActivity.length}
+              page={0}
+              size={50}
+              onPageChange={() => undefined}
+              onRowsPerPageChange={() => undefined}
+              emptyLabel="No recent activity"
+            />
             </Grid>
             <Grid item xs={12} md={6}>
               <Typography variant="h6" sx={{ mb: 2 }}>
                 Recent Failures
               </Typography>
-              <ProjectEventsTable
+<ProjectEventsTable
                 events={analytics.recentFailures}
                 totalElements={analytics.recentFailures.length}
                 page={0}
-                size={10}
+                size={50}
                 onPageChange={() => undefined}
                 onRowsPerPageChange={() => undefined}
                 emptyLabel="No failures"

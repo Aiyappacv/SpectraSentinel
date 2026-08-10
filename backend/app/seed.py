@@ -48,6 +48,18 @@ PROJECTS = [
         "description": "AI analytics and decision intelligence platform",
         "status": "active",
     },
+    {
+        "project_id": "proj_spectrafacevoice_001",
+        "project_name": "Spectra Face Voice",
+        "description": "Biometric authentication via facial and voice recognition",
+        "status": "active",
+    },
+    {
+        "project_id": "proj_urai_001",
+        "project_name": "URAI-Unified Responsible AI",
+        "description": "Governance platform for responsible AI development and deployment",
+        "status": "active",
+    },
 ]
 
 

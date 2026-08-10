@@ -116,11 +116,10 @@ export default function Home() {
           <Grid container spacing={4} alignItems="center">
             <Grid item xs={12} md={7}>
               <Typography variant="h3" sx={{ fontWeight: 800, mb: 2 }}>
-                Enterprise Identity & Access Management
+                Centralized Application Intelligence & Monitoring
               </Typography>
               <Typography variant="h6" sx={{ fontWeight: 400, opacity: 0.95, mb: 3 }}>
-                A complete demonstration of modern IAM concepts: MFA login, JWT security, role based
-                access control and comprehensive audit logging.
+                Spectra Sentinel is a centralized monitoring and audit platform that provides real-time visibility into events, user activities, authentication, failures, and system operations across all Spectra applications.
               </Typography>
               <Stack direction={isMobile ? 'column' : 'row'} spacing={2}>
                 <Button

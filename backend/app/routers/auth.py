@@ -1,4 +1,5 @@
 from typing import Optional
+from datetime import timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
@@ -7,7 +8,7 @@ from ..database import get_db
 from ..deps import get_current_user
 from ..config import settings
 from ..mappers import user_out
-from ..models import Otp, Role, User
+from ..models import Otp, Role, User, utcnow
 from ..notifier import deliver_otp, delivery_hint
 from ..schemas import (
     ApiResponse,
@@ -28,9 +29,10 @@ from ..security import (
     generate_otp,
     hash_password,
     otp_expiry_dt,
+    refresh_token_expiry_seconds,
     verify_password,
 )
-from ..services import audit_log, refresh_store, session_tracker
+from ..services import audit_log, issue_refresh_token, refresh_token_valid, revoke_refresh_token, session_tracker
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -49,7 +51,8 @@ def _client_ip(request: Request) -> str:
 def _issue_login(db: Session, user: User, remember_me: bool) -> LoginOut:
     access = create_access_token(user)
     refresh = create_refresh_token(user, remember_me)
-    refresh_store[refresh] = user.email
+    expires_in = refresh_token_expiry_seconds(remember_me)
+    issue_refresh_token(db, user.id, refresh, utcnow() + timedelta(seconds=expires_in))
     session_tracker.login(user.email)
     return LoginOut(
         accessToken=access,
@@ -155,15 +158,12 @@ def verify_otp(body: OtpVerifyRequest, request: Request, db: Session = Depends(g
 @router.post("/refresh", response_model=ApiResponse[LoginOut])
 def refresh(body: RefreshTokenRequest, db: Session = Depends(get_db)):
     token = body.refreshToken
-    if token not in refresh_store:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Refresh token is invalid, revoked or has expired. Please login again.")
 
     from ..security import decode_token
 
     try:
         payload = decode_token(token)
     except Exception:
-        refresh_store.pop(token, None)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Refresh token is invalid, revoked or has expired. Please login again.")
 
     if payload.get("type") != "refresh":
@@ -174,6 +174,9 @@ def refresh(body: RefreshTokenRequest, db: Session = Depends(get_db)):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "User not found")
     if not user.enabled:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "User account is disabled")
+
+    if not refresh_token_valid(db, user.id, token):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Refresh token is invalid, revoked or has expired. Please login again.")
 
     access = create_access_token(user)
     return ApiResponse(
@@ -191,7 +194,8 @@ def logout(
     user: User = Depends(get_current_user),
 ):
     if body and body.refreshToken:
-        refresh_store.pop(body.refreshToken, None)
+        revoke_refresh_token(db, body.refreshToken)
+        db.commit()
     session_tracker.logout(user.email)
     audit_log(db, user.email, "LOGOUT", _client_ip(request))
     return ApiResponse(success=True, message="Logged out successfully")

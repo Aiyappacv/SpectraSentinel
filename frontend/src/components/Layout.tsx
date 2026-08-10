@@ -28,6 +28,7 @@ import {
   NightsStay as NightsStayIcon,
   Person as PersonIcon,
   Shield as ShieldIcon,
+  Translate as TranslateIcon,
   WbSunny as WbSunnyIcon
 } from '@mui/icons-material';
 import { Link as RouterLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -45,6 +46,11 @@ interface NavItem {
   permission?: string;
 }
 
+interface Section {
+  title: string;
+  items: NavItem[];
+}
+
 export default function Layout() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
@@ -56,14 +62,24 @@ export default function Layout() {
   const { mode, toggleMode } = useThemeMode();
   const { showError, showSuccess } = useAlert();
 
-  const navItems: NavItem[] = [
-    { label: 'Dashboard', path: '/dashboard', icon: <DashboardIcon /> },
-    { label: 'Profile', path: '/profile', icon: <PersonIcon /> },
-    { label: 'Users', path: '/users', icon: <GroupIcon />, permission: 'VIEW_USERS' },
-    { label: 'Audit Logs', path: '/audit', icon: <HistoryIcon />, permission: 'VIEW_AUDIT_LOGS' }
-  ].filter((item) => !item.permission || hasPermission(item.permission));
+  const sections: Section[] = [
+    {
+      title: 'General',
+      items: [
+        { label: 'Dashboard', path: '/dashboard', icon: <DashboardIcon /> },
+        { label: 'Profile', path: '/profile', icon: <PersonIcon /> },
+        { label: 'Users', path: '/users', icon: <GroupIcon />, permission: 'VIEW_USERS' },
+        { label: 'Audit Logs', path: '/audit', icon: <HistoryIcon />, permission: 'VIEW_AUDIT_LOGS' }
+      ].filter((item) => !item.permission || hasPermission(item.permission))
+    },
+    {
+      title: 'Projects',
+      items: [{ label: 'Translatrix', path: '/projects/translatrix', icon: <TranslateIcon /> }]
+    }
+  ];
 
-  const pageTitle = navItems.find((item) => location.pathname.startsWith(item.path))?.label ?? 'IAM Demo';
+  const allItems = sections.flatMap((section) => section.items);
+  const pageTitle = allItems.find((item) => location.pathname.startsWith(item.path))?.label ?? 'IAM Demo';
 
   const handleLogout = async () => {
     try {
@@ -103,34 +119,54 @@ export default function Layout() {
         </Box>
       </Box>
       <Divider />
-      <List sx={{ px: 1, pt: 1 }}>
-        {navItems.map((item) => {
-          const active = location.pathname === item.path;
-          return (
-            <ListItem key={item.path} disablePadding sx={{ mb: 0.5 }}>
-              <ListItemButton
-                component={RouterLink}
-                to={item.path}
-                onClick={() => setMobileOpen(false)}
-                selected={active}
-                sx={{
-                  borderRadius: 3,
-                  '&.Mui-selected': {
-                    backgroundColor: 'primary.main',
-                    color: '#fff',
-                    '& .MuiListItemIcon-root': { color: '#fff' },
-                    '&:hover': { backgroundColor: 'primary.dark' }
-                  }
-                }}
-              >
-                <ListItemIcon sx={{ minWidth: 40 }}>{item.icon}</ListItemIcon>
-                <ListItemText primary={item.label} />
-              </ListItemButton>
-            </ListItem>
-          );
-        })}
-      </List>
-      <Box sx={{ flexGrow: 1 }} />
+      <Box sx={{ flexGrow: 1, overflowY: 'auto' }}>
+        {sections.map((section) => (
+          <Box key={section.title}>
+            <Typography
+              variant="caption"
+              sx={{
+                display: 'block',
+                px: 2.5,
+                pt: 2,
+                pb: 0.5,
+                fontWeight: 700,
+                textTransform: 'uppercase',
+                letterSpacing: 1,
+                color: 'text.secondary'
+              }}
+            >
+              {section.title}
+            </Typography>
+            <List sx={{ px: 1, pt: 0 }}>
+              {section.items.map((item) => {
+                const active = location.pathname === item.path;
+                return (
+                  <ListItem key={item.path} disablePadding sx={{ mb: 0.5 }}>
+                    <ListItemButton
+                      component={RouterLink}
+                      to={item.path}
+                      onClick={() => setMobileOpen(false)}
+                      selected={active}
+                      sx={{
+                        borderRadius: 3,
+                        '&.Mui-selected': {
+                          backgroundColor: 'primary.main',
+                          color: '#fff',
+                          '& .MuiListItemIcon-root': { color: '#fff' },
+                          '&:hover': { backgroundColor: 'primary.dark' }
+                        }
+                      }}
+                    >
+                      <ListItemIcon sx={{ minWidth: 40 }}>{item.icon}</ListItemIcon>
+                      <ListItemText primary={item.label} />
+                    </ListItemButton>
+                  </ListItem>
+                );
+              })}
+            </List>
+          </Box>
+        ))}
+      </Box>
       <Divider />
       <Box sx={{ p: 2 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>

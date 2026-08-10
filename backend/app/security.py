@@ -1,3 +1,4 @@
+import hashlib
 import secrets
 from datetime import datetime, timedelta, timezone
 
@@ -51,8 +52,17 @@ def create_access_token(user: User) -> str:
 
 
 def create_refresh_token(user: User, remember_me: bool) -> str:
-    expiry = settings.refresh_token_expiration * (2 if remember_me else 1)
+    expiry = refresh_token_expiry_seconds(remember_me)
     return _encode(user, "refresh", expiry, [])
+
+
+def refresh_token_expiry_seconds(remember_me: bool) -> int:
+    return settings.refresh_token_expiration * (2 if remember_me else 1)
+
+
+def hash_refresh_token(token: str) -> str:
+    """Store only a digest of the token so a DB leak does not expose live sessions."""
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
 def decode_token(token: str) -> dict:

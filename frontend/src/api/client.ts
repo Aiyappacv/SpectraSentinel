@@ -57,6 +57,13 @@ const refreshAccessToken = async (): Promise<string | null> => {
 
 const AUTH_URLS = ['/auth/login', '/auth/refresh', '/auth/verify-otp', '/auth/register', '/auth/forgot-password', '/auth/reset-password', '/auth/resend-otp'];
 
+const PUBLIC_PATHS = ['/login', '/register', '/forgot-password', '/verify-otp', '/unauthorized'];
+
+const isPublicPage = (): boolean => {
+  const { pathname } = window.location;
+  return pathname === '/' || PUBLIC_PATHS.some((p) => pathname.startsWith(p));
+};
+
 api.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
@@ -103,7 +110,9 @@ api.interceptors.response.use(
       }
 
       clearTokens();
-      window.location.href = '/login?expired=true';
+      if (!isPublicPage()) {
+        window.location.href = '/login?expired=true';
+      }
       return Promise.reject(error);
     }
 

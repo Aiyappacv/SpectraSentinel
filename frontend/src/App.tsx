@@ -15,6 +15,7 @@ import Profile from './pages/Profile';
 import Users from './pages/Users';
 import AuditLogs from './pages/AuditLogs';
 import Unauthorized from './pages/Unauthorized';
+import Translatrix from './pages/Translatrix';
 
 export default function App() {
   return (
@@ -39,6 +40,7 @@ export default function App() {
                 <Route element={<RoleRoute permission="VIEW_AUDIT_LOGS" />}>
                   <Route path="/audit" element={<AuditLogs />} />
                 </Route>
+                <Route path="/projects/translatrix" element={<Translatrix />} />
               </Route>
             </Route>
 

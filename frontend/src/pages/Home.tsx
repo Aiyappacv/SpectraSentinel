@@ -7,14 +7,7 @@ import {
   Container,
   Grid,
   IconButton,
-  Paper,
   Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
   Toolbar,
   Typography,
   useMediaQuery,
@@ -23,7 +16,6 @@ import {
 import {
   AdminPanelSettings,
   Analytics,
-  AssignmentInd,
   Dashboard as DashboardIcon,
   Lock as LockIcon,
   Login as LoginIcon,
@@ -42,7 +34,7 @@ const features = [
   {
     icon: <VerifiedUser />,
     title: 'Multi-Factor Authentication',
-    description: 'Username + password followed by a 6-digit one-time password (OTP) delivered via email/SMS (simulated on the backend console).'
+    description: 'Username + password followed by a 6-digit one-time password (OTP) delivered via email or SMS, with a console fallback when no delivery channel is configured.'
   },
   {
     icon: <LockIcon />,
@@ -59,12 +51,6 @@ const features = [
     title: 'Audit Logging',
     description: 'Every login, logout, registration, OTP verification, password change and role change is recorded with IP and timestamp.'
   }
-];
-
-const demoAccounts = [
-  { role: 'ADMIN', email: 'prathamaiyappacv@gmail.com', password: 'Pratham@172k3' },
-  { role: 'MANAGER', email: 'manager@iamdemo.com', password: 'Manager@123' },
-  { role: 'EMPLOYEE', email: 'employee@iamdemo.com', password: 'Employee@123' }
 ];
 
 export default function Home() {
@@ -188,7 +174,7 @@ export default function Home() {
           Built with enterprise-grade technology
         </Typography>
         <Typography variant="body1" align="center" color="text.secondary" sx={{ mb: 5 }}>
-          Spring Boot 3 · Java 21 · Spring Security · JWT · React 18 · TypeScript · Material UI
+          FastAPI · Python · SQLAlchemy · JWT · React 18 · TypeScript · Material UI
         </Typography>
 
         <Grid container spacing={3}>
@@ -221,37 +207,6 @@ export default function Home() {
             </Grid>
           ))}
         </Grid>
-
-        <Paper sx={{ mt: 8, p: 3 }} elevation={0} variant="outlined">
-          <Stack direction="row" alignItems="center" gap={1} sx={{ mb: 2 }}>
-            <AssignmentInd color="primary" />
-            <Typography variant="h6">Demo Accounts</Typography>
-          </Stack>
-          <TableContainer>
-            <Table size="small">
-              <TableHead>
-                <TableRow>
-                  <TableCell>Role</TableCell>
-                  <TableCell>Email</TableCell>
-                  <TableCell>Password</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {demoAccounts.map((account) => (
-                  <TableRow key={account.role} hover>
-                    <TableCell>
-                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                        {account.role}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>{account.email}</TableCell>
-                    <TableCell>{account.password}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </Paper>
       </Container>
 
       <Box sx={{ borderTop: 1, borderColor: 'divider', py: 3 }}>

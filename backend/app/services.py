@@ -4,7 +4,8 @@ from typing import Optional
 
 from sqlalchemy.orm import Session
 
-from .models import AuditLog
+from .models import AuditLog, RefreshToken, utcnow
+from .security import hash_refresh_token
 
 logger = logging.getLogger("iam.audit")
 
@@ -27,12 +28,45 @@ class SessionTracker:
 
 session_tracker = SessionTracker()
 
-# In-memory map of issued refresh tokens -> email (demo only).
-# Replace with a `refresh_tokens` table / Redis in production.
-refresh_store: dict[str, str] = {}
-
 # Avoid blocking the event loop with tiny synchronous DB writes.
 _audit_pool = ThreadPoolExecutor(max_workers=2)
+
+
+def issue_refresh_token(db: Session, user_id: int, token: str, expires_at) -> None:
+    """Persist a refresh token so sessions survive backend restarts."""
+    db.add(
+        RefreshToken(
+            token=hash_refresh_token(token),
+            user_id=user_id,
+            expires_at=expires_at,
+        )
+    )
+    db.flush()
+
+
+def refresh_token_valid(db: Session, user_id: int, token: str) -> bool:
+    """True when the token was issued for this user, is not revoked and has not expired."""
+    record = (
+        db.query(RefreshToken)
+        .filter(
+            RefreshToken.token == hash_refresh_token(token),
+            RefreshToken.user_id == user_id,
+            RefreshToken.revoked_at.is_(None),
+        )
+        .first()
+    )
+    if not record:
+        return False
+    if record.expires_at < utcnow():
+        db.delete(record)
+        return False
+    return True
+
+
+def revoke_refresh_token(db: Session, token: str) -> None:
+    record = db.query(RefreshToken).filter(RefreshToken.token == hash_refresh_token(token)).first()
+    if record:
+        db.delete(record)
 
 
 def audit_log(db: Session, email: Optional[str], action: str, ip: Optional[str]) -> None:

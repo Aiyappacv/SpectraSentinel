@@ -26,10 +26,32 @@ def _ensure_phone_column() -> None:
             print("  Added 'phone' column to users table (schema migration).")
 
 
+def _ensure_audit_log_columns() -> None:
+    """Add new audit_logs columns for rich event details."""
+    if "audit_logs" not in sa_inspect(engine).get_table_names():
+        return
+    columns = {c["name"] for c in sa_inspect(engine).get_columns("audit_logs")}
+    new_cols = {
+        "user_id": "VARCHAR(150)",
+        "user_name": "VARCHAR(200)",
+        "user_email": "VARCHAR(200)",
+        "status": "VARCHAR(20) DEFAULT 'SUCCESS'",
+        "request_id": "VARCHAR(150)",
+        "trace_id": "VARCHAR(150)",
+        "metadata": "JSON",
+    }
+    with engine.begin() as conn:
+        for col, col_type in new_cols.items():
+            if col not in columns:
+                conn.execute(text(f"ALTER TABLE audit_logs ADD COLUMN {col} {col_type}"))
+                print(f"  Added '{col}' column to audit_logs table (schema migration).")
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     Base.metadata.create_all(bind=engine)
     _ensure_phone_column()
+    _ensure_audit_log_columns()
     seed()
     delivery = []
     if email_enabled():

@@ -143,9 +143,16 @@ class UserOut(BaseModel):
 
 class AuditLogOut(BaseModel):
     id: int
+    user_id: Optional[str] = None
     user: str
+    user_name: Optional[str] = None
+    user_email: Optional[str] = None
     action: str
+    status: str = "SUCCESS"
     ip: Optional[str] = None
+    request_id: Optional[str] = None
+    trace_id: Optional[str] = None
+    metadata: Optional[dict] = None
     timestamp: str
 
 

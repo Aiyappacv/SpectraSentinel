@@ -117,7 +117,14 @@ class AuditLog(Base):
     __tablename__ = "audit_logs"
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    user_id: Mapped[str | None] = mapped_column("user_id", String(150), nullable=True, index=True)
     user: Mapped[str] = mapped_column("user", String(150), nullable=False, index=True)
+    user_name: Mapped[str | None] = mapped_column("user_name", String(200), nullable=True)
+    user_email: Mapped[str | None] = mapped_column("user_email", String(200), nullable=True, index=True)
     action: Mapped[str] = mapped_column("action", String(100), nullable=False, index=True)
+    status: Mapped[str] = mapped_column("status", String(20), nullable=False, default="SUCCESS", index=True)
     ip: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    request_id: Mapped[str | None] = mapped_column("request_id", String(150), nullable=True)
+    trace_id: Mapped[str | None] = mapped_column("trace_id", String(150), nullable=True)
+    data: Mapped[dict | None] = mapped_column("metadata", JSON, nullable=True)
     timestamp: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)

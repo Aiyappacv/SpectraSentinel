@@ -29,9 +29,16 @@ def user_out(user: User) -> UserOut:
 def audit_out(log: AuditLog) -> AuditLogOut:
     return AuditLogOut(
         id=log.id,
+        user_id=log.user_id,
         user=log.user,
+        user_name=log.user_name,
+        user_email=log.user_email,
         action=log.action,
+        status=log.status,
         ip=log.ip,
+        request_id=log.request_id,
+        trace_id=log.trace_id,
+        metadata=log.data,
         timestamp=_utc_iso(log.timestamp) if log.timestamp else "",
     )
 

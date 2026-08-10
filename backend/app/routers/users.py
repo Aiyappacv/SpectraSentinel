@@ -65,7 +65,7 @@ def list_users(
     order = column.desc() if sort_dir.lower() == "desc" else column.asc()
     rows = query.order_by(order).offset(page * size).limit(size).all()
 
-    audit_log(db, requester.email, "USER_LIST_VIEWED", None)
+    audit_log(db, requester.email, "USER_LIST_VIEWED", None, user_id=str(requester.id), user_name=requester.name, user_email=requester.email)
     return PageOut(
         content=[user_out(u) for u in rows],
         totalElements=total,
@@ -97,8 +97,8 @@ def create_user(
     )
     db.add(user)
     db.commit()
-    audit_log(db, requester.email, "USER_CREATED", _client_ip(request))
-    audit_log(db, requester.email, f"ROLE_CHANGE: {role.role_name} assigned to {email}", _client_ip(request))
+    audit_log(db, requester.email, "USER_CREATED", _client_ip(request), user_id=str(requester.id), user_name=requester.name, user_email=requester.email)
+    audit_log(db, requester.email, f"ROLE_CHANGE: {role.role_name} assigned to {email}", _client_ip(request), user_id=str(requester.id), user_name=requester.name, user_email=requester.email)
     return ApiResponse(success=True, message="User created successfully", data=user_out(user))
 
 
@@ -138,13 +138,16 @@ def update_user(
             target.role = _resolve_role(db, body.role)
     db.commit()
 
-    audit_log(db, requester.email, "USER_UPDATED", _client_ip(request))
+    audit_log(db, requester.email, "USER_UPDATED", _client_ip(request), user_id=str(requester.id), user_name=requester.name, user_email=requester.email)
     if role_changed:
         audit_log(
             db,
             requester.email,
             f"ROLE_CHANGE: {new_email} role changed to {body.role.strip().upper()}",
             _client_ip(request),
+            user_id=str(requester.id),
+            user_name=requester.name,
+            user_email=requester.email,
         )
     return ApiResponse(success=True, message="User updated successfully", data=user_out(target))
 
@@ -164,7 +167,7 @@ def delete_user(
 
     db.delete(target)
     db.commit()
-    audit_log(db, requester.email, f"USER_DELETED: {target.email}", _client_ip(request))
+    audit_log(db, requester.email, f"USER_DELETED: {target.email}", _client_ip(request), user_id=str(requester.id), user_name=requester.name, user_email=requester.email)
     return ApiResponse(success=True, message="User deleted successfully")
 
 

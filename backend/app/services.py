@@ -73,12 +73,31 @@ def revoke_refresh_token(db: Session, token: str) -> None:
         db.delete(record)
 
 
-def audit_log(db: Session, email: Optional[str], action: str, ip: Optional[str]) -> None:
+def audit_log(
+    db: Session,
+    email: Optional[str],
+    action: str,
+    ip: Optional[str],
+    user_id: Optional[str] = None,
+    user_name: Optional[str] = None,
+    user_email: Optional[str] = None,
+    status: str = "SUCCESS",
+    request_id: Optional[str] = None,
+    trace_id: Optional[str] = None,
+    metadata: Optional[dict] = None,
+) -> None:
     try:
         log = AuditLog(
             user=email or "anonymous",
+            user_id=user_id,
+            user_name=user_name,
+            user_email=user_email or email,
             action=action,
+            status=status,
             ip=ip or "unknown",
+            request_id=request_id,
+            trace_id=trace_id,
+            data=metadata,
         )
         db.add(log)
         db.commit()

@@ -86,7 +86,7 @@ def register(body: RegisterRequest, request: Request, db: Session = Depends(get_
     )
     db.add(user)
     db.commit()
-    audit_log(db, user.email, "REGISTRATION", _client_ip(request))
+    audit_log(db, user.email, "REGISTRATION", _client_ip(request), user_id=str(user.id), user_name=user.name, user_email=user.email)
     return ApiResponse(success=True, message="Registration successful. Please login to continue.")
 
 
@@ -96,7 +96,7 @@ def login(body: LoginRequest, request: Request, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.email == email).first()
 
     if not user or not verify_password(body.password, user.password):
-        audit_log(db, email, "LOGIN_FAILED", _client_ip(request))
+        audit_log(db, email, "LOGIN_FAILED", _client_ip(request), user_email=email)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid email or password")
     if not user.enabled:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Your account has been disabled. Contact an administrator.")
@@ -109,7 +109,7 @@ def login(body: LoginRequest, request: Request, db: Session = Depends(get_db)):
     delivery = deliver_otp(user.email, otp, "LOGIN", getattr(user, "phone", None))
     hint = delivery_hint(delivery)
 
-    audit_log(db, user.email, "OTP_SENT", _client_ip(request))
+    audit_log(db, user.email, "OTP_SENT", _client_ip(request), user_id=str(user.id), user_name=user.name, user_email=user.email)
     return ApiResponse(
         success=True,
         message=hint,
@@ -135,7 +135,7 @@ def verify_otp(body: OtpVerifyRequest, request: Request, db: Session = Depends(g
         db.commit()
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Verification code has expired. Please login again.")
     if stored.otp != body.otp:
-        audit_log(db, email, "OTP_VERIFICATION_FAILED", _client_ip(request))
+        audit_log(db, email, "OTP_VERIFICATION_FAILED", _client_ip(request), user_email=email, status="FAILURE")
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Invalid verification code. Please try again.")
 
     db.delete(stored)
@@ -150,8 +150,8 @@ def verify_otp(body: OtpVerifyRequest, request: Request, db: Session = Depends(g
 
     result = _issue_login(db, user, stored.remember_me)
     db.commit()
-    audit_log(db, user.email, "OTP_VERIFIED", _client_ip(request))
-    audit_log(db, user.email, "LOGIN_SUCCESS", _client_ip(request))
+    audit_log(db, user.email, "OTP_VERIFIED", _client_ip(request), user_id=str(user.id), user_name=user.name, user_email=user.email)
+    audit_log(db, user.email, "LOGIN_SUCCESS", _client_ip(request), user_id=str(user.id), user_name=user.name, user_email=user.email)
     return ApiResponse(success=True, message="Login successful", data=result)
 
 
@@ -197,7 +197,7 @@ def logout(
         revoke_refresh_token(db, body.refreshToken)
         db.commit()
     session_tracker.logout(user.email)
-    audit_log(db, user.email, "LOGOUT", _client_ip(request))
+    audit_log(db, user.email, "LOGOUT", _client_ip(request), user_id=str(user.id), user_name=user.name, user_email=user.email)
     return ApiResponse(success=True, message="Logged out successfully")
 
 
@@ -220,7 +220,7 @@ def forgot_password(body: ForgotPasswordRequest, request: Request, db: Session =
     delivery = deliver_otp(email, otp, "PASSWORD RESET", user_phone)
     hint = delivery_hint(delivery)
 
-    audit_log(db, email, "PASSWORD_RESET_REQUESTED", _client_ip(request))
+    audit_log(db, email, "PASSWORD_RESET_REQUESTED", _client_ip(request), user_email=email)
     return ApiResponse(success=True, message=hint)
 
 
@@ -246,7 +246,7 @@ def reset_password(body: ResetPasswordRequest, request: Request, db: Session = D
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "User not found")
     user.password = hash_password(body.newPassword)
     db.commit()
-    audit_log(db, user.email, "PASSWORD_CHANGE", _client_ip(request))
+    audit_log(db, user.email, "PASSWORD_CHANGE", _client_ip(request), user_id=str(user.id), user_name=user.name, user_email=user.email)
     return ApiResponse(success=True, message="Password has been reset successfully. Please login.")
 
 
@@ -266,7 +266,7 @@ def resend_otp(body: ResendOtpRequest, request: Request, db: Session = Depends(g
     delivery = deliver_otp(email, otp, "LOGIN", user_phone)
     hint = delivery_hint(delivery)
 
-    audit_log(db, email, "OTP_RESENT", _client_ip(request))
+    audit_log(db, email, "OTP_RESENT", _client_ip(request), user_id=str(user.id), user_name=user.name, user_email=user.email)
     return ApiResponse(
         success=True,
         message=hint,

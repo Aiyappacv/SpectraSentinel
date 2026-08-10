@@ -34,7 +34,7 @@ def update_profile(
         if not body.currentPassword:
             raise HTTPException(status.HTTP_400_BAD_REQUEST, "Current password is required to change your password")
         if not verify_password(body.currentPassword, user.password):
-            audit_log(db, user.email, "PASSWORD_CHANGE_FAILED", _client_ip(request))
+            audit_log(db, user.email, "PASSWORD_CHANGE_FAILED", _client_ip(request), user_id=str(user.id), user_name=user.name, user_email=user.email, status="FAILURE")
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Current password is incorrect")
 
     if body.name:
@@ -50,7 +50,7 @@ def update_profile(
         user.password = hash_password(body.newPassword)
 
     db.commit()
-    audit_log(db, user.email, "PROFILE_UPDATED", _client_ip(request))
+    audit_log(db, user.email, "PROFILE_UPDATED", _client_ip(request), user_id=str(user.id), user_name=user.name, user_email=user.email)
     if password_change_requested:
-        audit_log(db, user.email, "PASSWORD_CHANGE", _client_ip(request))
+        audit_log(db, user.email, "PASSWORD_CHANGE", _client_ip(request), user_id=str(user.id), user_name=user.name, user_email=user.email)
     return ApiResponse(success=True, message="Profile updated successfully", data=user_out(user))

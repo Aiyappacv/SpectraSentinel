@@ -2,7 +2,7 @@ from sqlalchemy.orm import Session
 
 from .config import settings
 from .database import SessionLocal
-from .models import AuditLog, Permission, Project, Role, User
+from .models import Permission, Project, Role, User
 from .security import hash_password, hash_secret
 
 ALL_PERMISSIONS = [

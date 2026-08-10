@@ -4,7 +4,7 @@ from typing import Optional
 
 from sqlalchemy.orm import Session
 
-from .models import AuditLog, Project, ProjectEvent, RefreshToken, utcnow
+from .models import AuditLog, RefreshToken, utcnow
 from .security import hash_refresh_token
 
 logger = logging.getLogger("iam.audit")

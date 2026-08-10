@@ -96,6 +96,18 @@ export default function Layout() {
           path: '/projects/proj_spectracortex_001',
           icon: <MemoryIcon />,
           permission: 'VIEW_PROJECTS'
+        },
+        {
+          label: 'Spectra Face Voice',
+          path: '/projects/proj_spectrafacevoice_001',
+          icon: <ShieldIcon />,
+          permission: 'VIEW_PROJECTS'
+        },
+        {
+          label: 'URAI-Unified Responsible AI',
+          path: '/projects/proj_urai_001',
+          icon: <PublicIcon />,
+          permission: 'VIEW_PROJECTS'
         }
       ].filter((item) => !item.permission || hasPermission(item.permission))
     }

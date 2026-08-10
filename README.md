@@ -96,7 +96,7 @@ Search users · Pagination · Sorting · Responsive layout
 ### Prerequisites
 - **Python 3.12+**
 - **Node.js 18+**
-- **MySQL 8+** (optional — SQLite is used out of the box)
+- **PostgreSQL 14+** (optional — SQLite is used out of the box)
 
 ### Step 1 — Start the Backend
 
@@ -138,8 +138,8 @@ IAM_TWILIO_ACCOUNT_SID=ACxxxx
 IAM_TWILIO_AUTH_TOKEN=xxxx
 IAM_TWILIO_FROM_NUMBER=+1555...
 
-# Optional: MySQL instead of SQLite
-IAM_DATABASE_URL=mysql+pymysql://root:root@localhost:3306/spectra_sentinel
+# Optional: PostgreSQL instead of SQLite
+IAM_DATABASE_URL=postgresql://user:password@localhost:5432/spectra_sentinel
 ```
 
 - With `IAM_SMTP_HOST` set, login/reset OTPs are **emailed**.
@@ -256,7 +256,7 @@ cd frontend && npm run build            # type-checks (tsc) + production build
 
 | Key                          | Default                         | Meaning                         |
 | ---------------------------- | ------------------------------- | ------------------------------- |
-| `IAM_DATABASE_URL`           | `sqlite:///./spectra_sentinel.db`       | SQLAlchemy database URL (MySQL ok) |
+| `IAM_DATABASE_URL`           | `sqlite:///./spectra_sentinel.db`       | SQLAlchemy database URL (PostgreSQL/MySQL ok) |
 | `IAM_JWT_SECRET`             | 50-char string                  | JWT signing key (≥32 chars)     |
 | `IAM_JWT_ALGORITHM`          | `HS256`                         | JWT signing algorithm           |
 | `IAM_ACCESS_TOKEN_EXPIRATION`| `900`                           | Access token lifetime (sec, 15 min) |
@@ -292,7 +292,7 @@ declares both services and the rewrites that expose them:
 2. Set the project's **Framework Preset** to **Services** (Project → Settings →
    Build & Deployment). No root directory override needed.
 3. **Environment Variables** (Project → Settings → Environment Variables):
-   - `IAM_DATABASE_URL` → **required**. Set a hosted MySQL URL (e.g. `mysql+pymysql://user:pass@host/db`). Without it, Vercel uses SQLite in `/tmp`, which is **ephemeral and per-serverless-instance**: audit logs (`LOGIN_SUCCESS`, `LOGIN_FAILED`, `OTP_SENT`, `OTP_VERIFICATION_FAILED`, …) and all user data are reset on every cold start and are not visible across instances. A persistent MySQL database is the only way to keep audit logs working like localhost.
+   - `IAM_DATABASE_URL` → **required**. Set a hosted PostgreSQL URL (e.g. `postgresql://user:pass@host/db`). Without it, Vercel uses SQLite in `/tmp`, which is **ephemeral and per-serverless-instance**: audit logs (`LOGIN_SUCCESS`, `LOGIN_FAILED`, `OTP_SENT`, `OTP_VERIFICATION_FAILED`, …) and all user data are reset on every cold start and are not visible across instances. A persistent PostgreSQL database is the only way to keep audit logs working like localhost.
    - `IAM_CORS_ORIGINS` → your deployed frontend URL (e.g. `https://your-app.vercel.app`). Multiple origins: comma-separated.
    - `IAM_JWT_SECRET` → a long random string (≥32 chars).
    - `IAM_SMTP_*` / `IAM_TWILIO_*` → the values from `backend/.env` if you want real OTP delivery.
@@ -318,4 +318,4 @@ declares both services and the rewrites that expose them:
 | `WinError 10013` on uvicorn      | Port 8000 is already in use. `Get-NetTCPConnection -LocalPort 8000 -State Listen`, then `Stop-Process -Id <PID> -Force`. |
 | No OTP in email/SMS              | `.env` not configured, or Twilio trial account only texts verified numbers. Codes fall back to the backend console. |
 | "no such column: users.phone"    | Old database pre-dating the phone feature — restart the backend; it auto-adds the column. If it persists, delete `backend/spectra_sentinel.db` and restart (resets demo data). |
-| Audit logs empty / missing on Vercel | App is using SQLite in `/tmp` (ephemeral, per-instance). Set `IAM_DATABASE_URL` to a hosted MySQL and redeploy. The backend logs a startup warning when this is the case. |
+| Audit logs empty / missing on Vercel | App is using SQLite in `/tmp` (ephemeral, per-instance). Set `IAM_DATABASE_URL` to a hosted PostgreSQL and redeploy. The backend logs a startup warning when this is the case. |

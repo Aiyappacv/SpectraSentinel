@@ -13,7 +13,8 @@ def _default_database_url() -> str:
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="IAM_", env_file=".env", extra="ignore")
 
-    # Default to SQLite for zero-config setup. To use MySQL set
+    # Default to SQLite for zero-config setup. To use PostgreSQL or MySQL set
+    # IAM_DATABASE_URL=postgresql://user:pass@localhost:5432/spectra_sentinel
     # IAM_DATABASE_URL=mysql+pymysql://root:root@localhost:3306/spectra_sentinel
     database_url: str = _default_database_url()
 

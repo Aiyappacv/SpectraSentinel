@@ -4,10 +4,14 @@ from typing import Optional
 
 from sqlalchemy.orm import Session
 
-from .models import AuditLog, RefreshToken, utcnow
+from .models import AuditLog, Project, ProjectEvent, RefreshToken, utcnow
 from .security import hash_refresh_token
 
 logger = logging.getLogger("iam.audit")
+
+# The monitored application that IAM's own activity is attributed to. This
+# mirrors the "Translatrix" project seeded in seed.py (PROJECTS).
+TRANSLATRIX_PROJECT_ID = "proj_translatrix_001"
 
 
 class SessionTracker:

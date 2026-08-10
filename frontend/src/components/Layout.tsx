@@ -25,9 +25,11 @@ import {
   Group as GroupIcon,
   History as HistoryIcon,
   Logout as LogoutIcon,
+  Memory as MemoryIcon,
   Menu as MenuIcon,
   NightsStay as NightsStayIcon,
   Person as PersonIcon,
+  Public as PublicIcon,
   Shield as ShieldIcon,
   Translate as TranslateIcon,
   WbSunny as WbSunnyIcon
@@ -81,6 +83,18 @@ export default function Layout() {
           label: 'Translatrix',
           path: '/projects/proj_translatrix_001',
           icon: <TranslateIcon />,
+          permission: 'VIEW_PROJECTS'
+        },
+        {
+          label: 'Orbisporte',
+          path: '/projects/proj_orbisporte_001',
+          icon: <PublicIcon />,
+          permission: 'VIEW_PROJECTS'
+        },
+        {
+          label: 'Spectra Cortex',
+          path: '/projects/proj_spectracortex_001',
+          icon: <MemoryIcon />,
           permission: 'VIEW_PROJECTS'
         }
       ].filter((item) => !item.permission || hasPermission(item.permission))

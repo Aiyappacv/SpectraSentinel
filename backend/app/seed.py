@@ -36,6 +36,18 @@ PROJECTS = [
         "description": "AI-powered translation platform",
         "status": "active",
     },
+    {
+        "project_id": "proj_orbisporte_001",
+        "project_name": "Orbisporte",
+        "description": "Sports event ticketing and management platform",
+        "status": "active",
+    },
+    {
+        "project_id": "proj_spectracortex_001",
+        "project_name": "Spectra Cortex",
+        "description": "AI analytics and decision intelligence platform",
+        "status": "active",
+    },
 ]
 
 

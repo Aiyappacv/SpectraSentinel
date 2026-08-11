@@ -33,6 +33,7 @@ import StatCard from '../components/StatCard';
 import ProjectEventsTable from '../components/projects/ProjectEventsTable';
 import EventsOverTimeChart from '../components/projects/EventsOverTimeChart';
 import EventsSection from '../components/projects/EventsSection';
+import ExportEventsButton from '../components/projects/ExportEventsButton';
 import { useAlert } from '../context/AlertContext';
 import { getErrorMessage } from '../api/client';
 import { formatTimestamp } from '../utils/format';
@@ -180,9 +181,12 @@ export default function ProjectDetails() {
             <EventsOverTimeChart data={analytics.eventsOverTime} />
           </Paper>
           <Box>
-            <Typography variant="h6" sx={{ mb: 2 }}>
-              Recent Activity
-            </Typography>
+            <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
+              <Typography variant="h6">
+                Recent Activity
+              </Typography>
+              <ExportEventsButton projectId={projectId} />
+            </Stack>
             <ProjectEventsTable
               events={analytics.recentActivity}
               totalElements={analytics.recentActivity.length}

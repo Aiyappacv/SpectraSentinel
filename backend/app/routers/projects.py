@@ -1,14 +1,16 @@
 import math
 from collections import Counter
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi.responses import StreamingResponse
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..deps import require_permission
+from ..excel import build_workbook
 from ..mappers import event_out, project_out
 from ..models import Project, ProjectEvent, User, utcnow
 from ..schemas import (
@@ -44,6 +46,16 @@ def _get_project(db: Session, project_id: str) -> Project:
 def _user_key(event: ProjectEvent) -> str | None:
     """Stable identity for a Translatrix user (IAM does not authenticate them)."""
     return event.user_id or event.user_email or None
+
+
+def _event_error(event: ProjectEvent) -> str:
+    """Mirror the frontend's metadataError(): pull the error out of metadata."""
+    metadata = event.data or {}
+    for key in ("error", "message", "errorMessage"):
+        value = metadata.get(key)
+        if isinstance(value, str) and value:
+            return value
+    return ""
 
 
 def _user_count(db: Session, project_id: str, *, since: Optional) -> int:
@@ -205,6 +217,62 @@ def list_project_events(
         totalPages=math.ceil(total / size) if total else 0,
         number=page,
         size=size,
+    )
+
+
+@router.get("/{project_id}/events/export")
+def export_project_events(
+    project_id: str,
+    db: Session = Depends(get_db),
+    _user: User = Depends(require_permission("VIEW_PROJECTS")),
+):
+    # Read-only export of every event for the project (nothing is deleted).
+    project = _get_project(db, project_id)
+    events = (
+        db.query(ProjectEvent)
+        .filter(ProjectEvent.project_id == project.project_id)
+        .order_by(ProjectEvent.timestamp.desc())
+        .all()
+    )
+
+    headers = [
+        "Timestamp",
+        "User",
+        "User Email",
+        "Event Type",
+        "Status",
+        "IP Address",
+        "Request ID",
+        "Trace ID",
+        "Error",
+        "Metadata",
+    ]
+
+    rows = []
+    for event in events:
+        ts = event.timestamp
+        rows.append(
+            [
+                ts.replace(tzinfo=timezone.utc).strftime("%Y-%m-%d %H:%M:%S") if ts else "",
+                event.user_name or event.user_id or event.user_email or "",
+                event.user_email or "",
+                event.event_type,
+                event.status,
+                event.ip_address or "",
+                event.request_id or "",
+                event.trace_id or "",
+                _event_error(event),
+                str(event.data) if event.data else "",
+            ]
+        )
+
+    buffer = build_workbook(f"{project.project_name} Events", headers, rows)
+
+    filename = f"{project.project_id}_events_{datetime.now(timezone.utc).strftime('%Y-%m-%d')}.xlsx"
+    return StreamingResponse(
+        buffer,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
 
 

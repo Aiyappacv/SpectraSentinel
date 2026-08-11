@@ -3,6 +3,7 @@ import { Box, FormControl, InputLabel, MenuItem, Paper, Select, Stack, TextField
 import { projectsApi } from '../../api/projects';
 import { Page, ProjectEvent } from '../../types';
 import ProjectEventsTable from './ProjectEventsTable';
+import ExportEventsButton from './ExportEventsButton';
 import { useAlert } from '../../context/AlertContext';
 import { getErrorMessage } from '../../api/client';
 import { EVENT_TYPE_ORDER } from './eventTypeOptions';
@@ -115,6 +116,10 @@ export default function EventsSection({
           </Stack>
         </Paper>
       )}
+
+      <Stack direction="row" justifyContent="flex-end" sx={{ mb: 1 }}>
+        <ExportEventsButton projectId={projectId} />
+      </Stack>
 
       <ProjectEventsTable
         events={data?.content ?? []}

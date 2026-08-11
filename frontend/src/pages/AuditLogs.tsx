@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   Box,
+  Button,
   Chip,
   MenuItem,
   Paper,
@@ -15,7 +16,7 @@ import {
   TextField,
   Typography
 } from '@mui/material';
-import { Search as SearchIcon } from '@mui/icons-material';
+import { Download as DownloadIcon, Search as SearchIcon } from '@mui/icons-material';
 import { auditApi } from '../api/audit';
 import { AuditLog } from '../types';
 import LoadingScreen from '../components/LoadingScreen';
@@ -27,6 +28,7 @@ export default function AuditLogs() {
   const [logs, setLogs] = useState<AuditLog[] | null>(null);
   const [search, setSearch] = useState('');
   const [actionFilter, setActionFilter] = useState('ALL');
+  const [exporting, setExporting] = useState(false);
   const { showError } = useAlert();
 
   useEffect(() => {
@@ -45,6 +47,25 @@ export default function AuditLogs() {
   }, [showError]);
 
   if (!logs) return <LoadingScreen label="Loading audit logs..." />;
+
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      const response = await auditApi.exportExcel();
+      const url = window.URL.createObjectURL(response.data);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `audit_logs_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      showError(getErrorMessage(error));
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const actions = Array.from(new Set(logs.map((log) => log.action))).sort();
 
@@ -86,6 +107,15 @@ export default function AuditLogs() {
             </MenuItem>
           ))}
         </Select>
+        <Button
+          variant="outlined"
+          startIcon={<DownloadIcon />}
+          onClick={handleExport}
+          disabled={exporting || filtered.length === 0}
+          sx={{ ml: { sm: 'auto' } }}
+        >
+          {exporting ? 'Preparing...' : 'Download Excel'}
+        </Button>
       </Stack>
 
       <TableContainer component={Paper}>

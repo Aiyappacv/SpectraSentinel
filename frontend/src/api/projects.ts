@@ -21,6 +21,9 @@ export const projectsApi = {
   events: (projectId: string, params: ProjectEventsQuery) =>
     api.get<Page<ProjectEvent>>(`/projects/${projectId}/events`, { params }),
 
+  exportEvents: (projectId: string) =>
+    api.get<Blob>(`/projects/${projectId}/events/export`, { responseType: 'blob' }),
+
   users: (projectId: string) => api.get<ProjectUser[]>(`/projects/${projectId}/users`),
 
   analytics: (projectId: string) => api.get<ProjectAnalytics>(`/projects/${projectId}/analytics`)

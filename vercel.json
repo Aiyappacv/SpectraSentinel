@@ -1,38 +1,35 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "builds": [
-    {
-      "src": "frontend/package.json",
-      "use": "@vercel/static-build",
-      "config": {
-        "distDir": "dist"
-      }
+  "services": {
+    "frontend": {
+      "root": "frontend/",
+      "framework": "vite"
     },
-    {
-      "src": "backend/app/main.py",
-      "use": "@vercel/python"
+    "backend": {
+      "root": "backend/",
+      "entrypoint": "app.main:app"
     }
-  ],
+  },
   "rewrites": [
     {
       "source": "/docs",
-      "destination": "/backend/app/main.py"
+      "destination": { "service": "backend" }
     },
     {
       "source": "/redoc",
-      "destination": "/backend/app/main.py"
+      "destination": { "service": "backend" }
     },
     {
       "source": "/openapi.json",
-      "destination": "/backend/app/main.py"
+      "destination": { "service": "backend" }
     },
     {
       "source": "/api/(.*)",
-      "destination": "/backend/app/main.py"
+      "destination": { "service": "backend" }
     },
     {
       "source": "/(.*)",
-      "destination": "/frontend/index.html"
+      "destination": { "service": "frontend" }
     }
   ]
 }
